@@ -77,3 +77,20 @@ using `RELAY_BIND_IP` and `RELAY_RTSP_PORT` and writes a JPEG for each to
 `data/snapshot/<camera-id>.jpg`. It continues after individual failures
 and returns a nonzero exit status if any captures fail. A failed capture
 leaves its previous JPEG in place.
+
+## Camera directory API
+
+Install the dependencies in `requirements.txt`, then run from the repository root:
+
+```sh
+python3 -m uvicorn src.main:create_api --factory
+```
+
+Open `http://127.0.0.1:8000/docs` for the response schemas and interactive API docs.
+
+- `GET /cameras` lists the cameras selected by `RELAY_CAMERA`.
+- `GET /cameras/{camera_id}` finds a selected camera by its stable ID or returns 404.
+
+Responses include the ID, alias, name, and relay URLs. The URLs use
+`RELAY_HOST`, `RELAY_RTSP_PORT`, and `RELAY_WEBRTC_HTTP_PORT`. The directory
+reports configured cameras and does not verify that a stream is live.

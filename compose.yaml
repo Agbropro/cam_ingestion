@@ -1,0 +1,16 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.21.3
+    environment:
+      MTX_WEBRTCLOCALUDPADDRESS: ":${RELAY_WEBRTC_UDP_PORT:-8189}"
+    ports:
+      - "${RELAY_BIND_IP:-127.0.0.1}:${RELAY_RTSP_PORT:-8554}:8554/tcp"
+      - "${RELAY_BIND_IP:-127.0.0.1}:${RELAY_WEBRTC_HTTP_PORT:-8889}:8889/tcp"
+      - "${RELAY_BIND_IP:-127.0.0.1}:${RELAY_WEBRTC_UDP_PORT:-8189}:${RELAY_WEBRTC_UDP_PORT:-8189}/udp"
+    volumes:
+      - type: bind
+        source: ./mediamtx.local.yml
+        target: /mediamtx.yml
+        read_only: true
+        bind:
+          create_host_path: false

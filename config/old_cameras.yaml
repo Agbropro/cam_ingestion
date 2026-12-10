@@ -1,0 +1,36 @@
+cameras:
+  cam-papandayan:
+    id: CAM-822803
+    name: "Ruang Papandayan"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.173/ISAPI/Streaming/channels/1"
+    enabled: true
+  cam-ba:
+    id: CAM-541142
+    name: "Ruang BA"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.172/ISAPI/Streaming/channels/1"
+    enabled: true
+  cam-tangga-lt3:
+    id: CAM-706262
+    name: "Tangga lantai 3"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.148/ISAPI/Streaming/channels/1"
+    enabled: true
+  cam-control-room:
+    id: CAM-700800
+    name: "Ruang Control Room"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.154/ISAPI/Streaming/channels/1"
+    enabled: true
+  cam-skn:
+    id: CAM-636356
+    name: "Ruang SKN"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.103/ISAPI/Streaming/channels/1"
+    enabled: true
+  cam-product:
+    id: CAM-390123
+    name: "Ruang Product"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.171/ISAPI/Streaming/channels/1"
+    enabled: true
+  cam-operational-lt4:
+    id: CAM-438015
+    name: "Ruang Oprational lantai 4"
+    url: "rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.158/ISAPI/Streaming/channels/1"
+    enabled: true

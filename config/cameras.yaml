@@ -1,0 +1,246 @@
+cameras:
+  cam-ruang-server:
+    id: CAM-870796
+    name: CCTV Ruang Server
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.100/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nusapala-pantry-l4:
+    id: CAM-178296
+    name: CCTV Nusapala Pantry L4
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.102/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-skn:
+    id: CAM-636356
+    name: Ruang SKN
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.103/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nusapala-tangga-l4:
+    id: CAM-864630
+    name: CCTV Nusapala Tangga L4
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.105/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-106:
+    id: CAM-472054
+    name: CCTV 192.168.200.106
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.106/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-107:
+    id: CAM-756362
+    name: CCTV 192.168.200.107
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.107/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-108:
+    id: CAM-787013
+    name: CCTV 192.168.200.108
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.108/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-109:
+    id: CAM-927130
+    name: CCTV 192.168.200.109
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.109/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-113:
+    id: CAM-133420
+    name: CCTV 192.168.200.113
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.113/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-114:
+    id: CAM-353861
+    name: CCTV 192.168.200.114
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.114/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-120:
+    id: CAM-851341
+    name: CCTV 192.168.200.120
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.120/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-121:
+    id: CAM-839109
+    name: CCTV 192.168.200.121
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.121/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nada-room:
+    id: CAM-802885
+    name: CCTV Nada Room
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.123/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-124:
+    id: CAM-980103
+    name: CCTV 192.168.200.124
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.124/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-125:
+    id: CAM-224575
+    name: CCTV 192.168.200.125
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.125/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-126:
+    id: CAM-298348
+    name: CCTV 192.168.200.126
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.126/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-127:
+    id: CAM-126085
+    name: CCTV 192.168.200.127
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.127/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-128:
+    id: CAM-482685
+    name: CCTV 192.168.200.128
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.128/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-129:
+    id: CAM-246985
+    name: CCTV 192.168.200.129
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.129/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-131:
+    id: CAM-672274
+    name: CCTV 192.168.200.131
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.131/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-133:
+    id: CAM-579664
+    name: CCTV 192.168.200.133
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.133/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-134:
+    id: CAM-547877
+    name: CCTV 192.168.200.134
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.134/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nusapala-ruang-serba-guna:
+    id: CAM-855286
+    name: CCTV Nusapala Ruang Serba Guna
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.135/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-136:
+    id: CAM-880480
+    name: CCTV 192.168.200.136
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.136/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-137:
+    id: CAM-859754
+    name: CCTV 192.168.200.137
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.137/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-138:
+    id: CAM-170491
+    name: CCTV 192.168.200.138
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.138/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-140:
+    id: CAM-469822
+    name: CCTV 192.168.200.140
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.140/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-141:
+    id: CAM-784017
+    name: CCTV 192.168.200.141
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.141/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-142:
+    id: CAM-820623
+    name: CCTV 192.168.200.142
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.142/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-143:
+    id: CAM-462174
+    name: CCTV 192.168.200.143
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.143/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-144:
+    id: CAM-313640
+    name: CCTV 192.168.200.144
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.144/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-145:
+    id: CAM-213907
+    name: CCTV 192.168.200.145
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.145/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-146:
+    id: CAM-748083
+    name: CCTV 192.168.200.146
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.146/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-147:
+    id: CAM-112320
+    name: CCTV 192.168.200.147
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.147/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-tangga-lt3:
+    id: CAM-706262
+    name: Tangga lantai 3
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.148/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-149:
+    id: CAM-776143
+    name: CCTV 192.168.200.149
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.149/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-NBA-pintu-lt4:
+    id: CAM-873661
+    name: CCTV NBA Pintu L4
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.151/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-WMCR-entry:
+    id: CAM-460379
+    name: CCTV WMCR Entry
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.152/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-control-room:
+    id: CAM-700800
+    name: Ruang Control Room
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.154/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nba-pantry-lt3:
+    id: CAM-129720
+    name: CCTV NBA Pantry L3
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.155/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-192-168-200-156:
+    id: CAM-662049
+    name: CCTV 192.168.200.156
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.156/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-NBA-tangga-lt4:
+    id: CAM-913903
+    name: CCTV NBA Tangga L4
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.157/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-operational-lt4:
+    id: CAM-438015
+    name: Ruang Operational lantai 4
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.158/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nba-rooftop:
+    id: CAM-520597
+    name: CCTV NBA ROOFTOP
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.160/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-product:
+    id: CAM-390123
+    name: Ruang Product
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.171/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-meeting-batur:
+    id: CAM-541142
+    name: Ruang Meeting Batur
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.200.172/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-papandayan:
+    id: CAM-822803
+    name: Ruang Papandayan
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.173/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nba-lt2-dev-entry:
+    id: CAM-123457
+    name: CCTV NBA Dev L2 2 Entry
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_C}@192.168.200.4/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-nba-lt2-dev-rear:
+    id: CAM-123456
+    name: CCTV NBA Dev L2 Rear
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_C}@192.168.200.7/ISAPI/Streaming/channels/1
+    enabled: true

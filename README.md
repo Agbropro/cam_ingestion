@@ -2,6 +2,7 @@
 
 MediaMTX shares one upstream RTSP session per active camera path between
 the WebRTC browser player and the RTSP inference app.
+See [How MediaMTX serves the cameras](docs/MEDIAMTX.md) for the config lifecycle and Docker commands.
 
 Run these commands from the repo root on a host that can reach the cameras.
 Install the Python dependencies in your active environment, then create the
@@ -13,9 +14,9 @@ test -e .env || install -m 600 .env.example .env
 ```
 
 Fill in `CCTV_USER` and the passwords used by your selected cameras.
-The full inventory uses both `CCTV_PASS_A` and `CCTV_PASS_B`.
+The full inventory currently uses `CCTV_PASS_A`, `CCTV_PASS_B`, and `CCTV_PASS_C`.
 Startup loads `.env` automatically. Values already exported in your shell
-take precedence. Choose a mode in `.env`:
+take precedence. Select cameras in `.env`:
 
 - Leave `RELAY_CAMERA` unset or blank to register every enabled camera.
   MediaMTX pulls each camera only when a reader requests its path.
@@ -23,17 +24,21 @@ take precedence. Choose a mode in `.env`:
   to register only that camera with a persistent pull. Papandayan needs
   only `CCTV_USER` and `CCTV_PASS_A`.
 
-Then run:
+Set `MEDIAMTX_ADMIN_TOKEN` in `.env`, then start the API with
+`python3 -m src.main`. Open `http://127.0.0.1:8000/docs`, click
+**Authorize**, and enter the token. Run `POST /mediamtx/config/generate`
+to write all selected paths into the private `mediamtx.local.yml`.
+
+After the request succeeds, apply the file:
 
 ```sh
-python3 -m src.main
-docker compose up -d --force-recreate
+docker compose up -d --force-recreate mediamtx
 docker compose logs -f mediamtx
 ```
 
-`src.main` writes all selected paths into one private `mediamtx.local.yml`.
-Repeat the first two commands after changing the inventory or camera
-selection. Stop the relay with `docker compose down`.
+After editing the inventory, call the endpoint again. Restart the API
+first if you changed its `.env` settings. Stop the relay with
+`docker compose down`.
 
 The default binding is local to the relay host. For a LAN test, export
 `RELAY_BIND_IP` as the host's LAN interface IP and `RELAY_HOST` as that IP
@@ -83,10 +88,12 @@ leaves its previous JPEG in place.
 Install the dependencies in `requirements.txt`, then run from the repository root:
 
 ```sh
-python3 -m uvicorn src.main:create_api --factory
+python3 -m src.main
 ```
 
-Open `http://127.0.0.1:8000/docs` for the response schemas and interactive API docs.
+The API listens on `UVICORN_HOST:UVICORN_PORT`.
+With the defaults, open `http://127.0.0.1:8000/docs` for the response schemas and interactive API docs.
+See [FastAPI and Uvicorn](docs/FASTAPI.md) for workers, ports, and the CLI reference.
 
 - `GET /cameras` lists the cameras selected by `RELAY_CAMERA`.
 - `GET /cameras/{camera_id}` finds a selected camera by its stable ID or returns 404.

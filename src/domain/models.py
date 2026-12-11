@@ -9,7 +9,7 @@ class Camera:
     is_enabled: bool
 
     def __post_init__(self) -> None:
-        if not isinstance(self.id, str) or not re.fullmatch(r"CAM-[1-9][0-9]{5}", self.id):
+        if not isinstance(self.id, str) or not re.fullmatch(r"CAM-[0-9]{6}", self.id):
             raise ValueError("Camera ID must be CAM- followed by a six-digit integer")
 
 

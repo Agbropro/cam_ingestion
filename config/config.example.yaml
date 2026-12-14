@@ -1,0 +1,11 @@
+cameras:
+  cam-example:
+    id: CAM-870796
+    name: CCTV Example 
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_B}@192.168.300.100/ISAPI/Streaming/channels/1
+    enabled: true
+  cam-example-2:
+    id: CAM-178296
+    name: CCTV Example 2
+    url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.300.102/ISAPI/Streaming/channels/1
+    enabled: true

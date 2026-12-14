@@ -6,3 +6,6 @@ __pycache__/
 /data/snapshot/
 
 /data/mediamtx/
+
+config/config.yaml
+config/old_cameras.yaml

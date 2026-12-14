@@ -8,13 +8,13 @@ alone starts no camera streams.
 config/cameras.yaml + .env
             │
             ▼
-FastAPI POST /mediamtx/config/generate
+FastAPI POST /mediamtx/config/apply
             │
             ▼
-mediamtx.local.yml on the host
+data/mediamtx/mediamtx.yml on the host
             │ Docker bind mount
             ▼
-/mediamtx.yml inside the container
+/etc/mediamtx/mediamtx.yml inside the container
             │
             ▼
 Hikvision camera ── upstream RTSP ──► MediaMTX
@@ -26,12 +26,12 @@ Hikvision camera ── upstream RTSP ──► MediaMTX
 
 | File | What uses it | What it controls |
 |---|---|---|
-| [config/cameras.yaml](../config/cameras.yaml) | FastAPI's camera inventory and config generator | Camera alias, stable ID, display name, upstream RTSP URL template, and whether the camera is enabled. |
+| [config/cameras.yaml](../config/cameras.yaml) | FastAPI's camera inventory and config generator | Camera key, stable ID, display name, upstream RTSP URL template, and whether the camera is enabled. |
 | `.env` | The Python app and Docker Compose each read it | Camera credentials, camera selection, advertised relay address, published ports, and API settings. See [.env.example](../.env.example). |
-| `mediamtx.local.yml` | MediaMTX in the container reads it as `/mediamtx.yml` | The actual upstream URLs, stream paths, permissions, and MediaMTX settings. It contains usable credentials and is Git-ignored. |
+| `data/mediamtx/mediamtx.yml` | MediaMTX reads it as `/etc/mediamtx/mediamtx.yml` | The actual upstream URLs, stream paths, permissions, and MediaMTX settings. It contains usable credentials and is Git-ignored. |
 | [compose.yaml](../compose.yaml) | Docker Compose | Which MediaMTX image runs, which ports Docker publishes, and how it attaches the generated file. |
 
-The generator uses the alias (for example, `cam-papandayan`) to select a
+The generator uses the camera key (for example, `cam-papandayan`) to select a
 camera and its ID (`CAM-822803`) as the stream path. IDs come from the
 inventory and stay the same when you regenerate. FastAPI substitutes the
 camera credentials into each upstream URL and URL-encodes them. For example,
@@ -67,10 +67,12 @@ still needs to be kept private.
 | Setting | Effect |
 |---|---|
 | `services.mediamtx` | Names the service for commands like `docker compose logs mediamtx`. |
-| `image: bluenviron/mediamtx:1.21.3` | Uses the pinned official image. The container runs MediaMTX and reads `/mediamtx.yml`. There is no image build step in this repo. |
+| `image: bluenviron/mediamtx:1.21.3` | Uses the pinned official image. The container runs MediaMTX and reads `/etc/mediamtx/mediamtx.yml`. There is no image build step in this repo. |
 | `ports` | Publishes container listeners on the Docker host. Each entry follows `HOST_IP:HOST_PORT:CONTAINER_PORT/PROTOCOL`. Clients use the host side. |
 | `environment.MTX_WEBRTCLOCALUDPADDRESS` | Overrides MediaMTX's UDP listener address. The same `RELAY_WEBRTC_UDP_PORT` is used inside and outside the container so the advertised media port matches Docker's mapping. |
-| `volumes` | Mounts the host file `./mediamtx.local.yml` as the container file `/mediamtx.yml`. `read_only: true` prevents the container writing it. `create_host_path: false` means startup fails if the generated host file is missing. |
+| `command` | Tells MediaMTX to read `/etc/mediamtx/mediamtx.yml`. |
+| `volumes` | Mounts the generated config directory `./data/mediamtx` at `/etc/mediamtx`. The container can see when the API atomically replaces the config. The mount is read-only, and Compose requires the host directory to exist. |
+| Control API port | Publishes container TCP port 9997 on the host's loopback only. FastAPI uses `MEDIAMTX_CONTROL_PORT` and `MEDIAMTX_CONTROL_PASSWORD` to confirm the loaded configuration. |
 
 | Client port setting | Host default | Inside the container | Purpose |
 |---|---:|---:|---|
@@ -90,55 +92,38 @@ the published ports. The FastAPI admin token protects config generation.
 [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/) ·
 [MediaMTX 1.21.3 config reference](https://raw.githubusercontent.com/bluenviron/mediamtx/v1.21.3/mediamtx.yml)
 
-## Generate, validate, and apply a config
+## Apply a config
 
-1. Start the API with `python3 -m src.main`. In its `/docs` page, click
-   **Authorize**, enter `MEDIAMTX_ADMIN_TOKEN`, and call
-   `POST /mediamtx/config/generate`. Check that the response lists the
-   expected camera IDs. The API writes the file and returns
-   `restart_required: true`.
-2. From the repo root, optionally validate the Compose definition and
-   the generated MediaMTX config, then apply it:
+1. Start the API and authorize with `MEDIAMTX_ADMIN_TOKEN` on its
+   `/docs` page. Call `POST /mediamtx/config/apply`. The API writes the
+   live config atomically and checks the running relay through the local
+   Control API.
+2. On the first apply, or if the old container still uses a single-file
+   mount of `mediamtx.local.yml` to `/mediamtx.yml`, the API can save the
+   new file without confirming it. Validate and
+   start the service with the new directory mount, then retry apply:
 
    ```sh
    docker compose config --quiet
-   docker compose run --rm --no-deps mediamtx --validate-conf /mediamtx.yml
+   docker compose run --rm --no-deps mediamtx --validate-conf /etc/mediamtx/mediamtx.yml
    docker compose up -d --force-recreate mediamtx
    ```
 
-   The validation command creates a temporary container, checks the file,
-   and removes the container. It does not publish the service ports or
-   verify camera connectivity. The final command replaces the live
-   container and briefly disconnects existing readers.
-3. Check the running service and try a real video read:
-
-   ```sh
-   docker compose ps mediamtx
-   docker compose logs --tail=50 mediamtx
-   ffprobe -v error -rtsp_transport tcp -select_streams v:0 \
-     -show_entries stream=codec_name,width,height,avg_frame_rate \
-     rtsp://127.0.0.1:8554/CAM-822803
-   ```
-
-   Substitute your configured host and RTSP port in the probe. With
-   on-demand mode, the probe itself opens a reader and triggers the pull.
-   For the browser check, open `http://<relay-host>:<webrtc-http-port>/CAM-822803/`
-   and confirm that the video plays. A running container or a loaded page
-   alone does not prove the camera is streaming.
-
-**Why recreate after generation?** The writer saves a temporary file and
-atomically replaces `mediamtx.local.yml`. The existing container has a
-file-level bind mount, which can still reference the old file. Recreation
-mounts the new file and reapplies the current Compose port and environment
-settings. It is the reliable apply step for this repo.
+   The validation container does not publish the service ports or check
+   camera connectivity. Recreating the live service briefly disconnects
+   readers.
+3. For subsequent camera changes, call apply again. `applied: true` means
+   MediaMTX loaded the expected configuration. Check actual video using
+   the WebRTC player or an RTSP reader. On-demand cameras connect when
+   a reader opens their path.
 
 | What changed | What to run |
 |---|---|
-| Camera IDs, enabled cameras, or source URLs in `config/cameras.yaml` | Generate through the API, then recreate MediaMTX. |
-| `CCTV_*`, `RELAY_CAMERA`, or `RELAY_HOST` | Restart FastAPI so it loads `.env`, generate, then recreate MediaMTX. |
-| `RELAY_BIND_IP` or a published relay port | Recreate MediaMTX. Also restart FastAPI if the RTSP or browser HTTP port in the directory response changed. |
+| Camera IDs, enabled cameras, or source URLs in `config/cameras.yaml` | Call the apply endpoint. |
+| `CCTV_*`, `RELAY_CAMERA`, `RELAY_HOST`, or `MEDIAMTX_CONTROL_PASSWORD` | Restart FastAPI to reload `.env`, then call apply. |
+| `RELAY_BIND_IP`, a published relay port, or the Control API port | Recreate MediaMTX. Restart FastAPI if it uses the changed port. |
 | MediaMTX image tag | Update the pin in `compose.yaml`, pull the image, and recreate the service. |
-| `UVICORN_*` or `MEDIAMTX_ADMIN_TOKEN` | Restart FastAPI. See [FASTAPI.md](FASTAPI.md). |
+| `UVICORN_*`, `CORS_ORIGINS`, or `MEDIAMTX_ADMIN_TOKEN` | Restart FastAPI. See [FASTAPI.md](FASTAPI.md). |
 
 ## Docker commands for this service
 
@@ -148,14 +133,14 @@ service where supported.
 | Command | Effect |
 |---|---|
 | `docker compose up -d mediamtx` | Create and start the service in the background. Compose may reuse an existing container when the service definition is unchanged. |
-| `docker compose up -d --force-recreate mediamtx` | Replace the container even when the service definition is unchanged. Use this to apply a newly generated file or changed settings. |
+| `docker compose up -d --force-recreate mediamtx` | Replace the container even when the service definition is unchanged. Use this for first setup or changes to the image, published ports, or mounts. |
 | `docker compose stop mediamtx` | Stop the process and disconnect readers. Keep the container. |
 | `docker compose start mediamtx` | Start the existing stopped container with its existing Compose settings. |
-| `docker compose restart mediamtx` | Stop and start the existing container. Use recreation to apply changed Compose settings or a replaced config file. |
+| `docker compose restart mediamtx` | Stop and start the existing container. Use recreation to apply changed Compose settings. |
 | `docker compose down` | Stop and remove the Compose project's containers and managed network. The host config and inventory remain on disk. |
 | `docker compose rm mediamtx` | Remove the stopped service container. Use `up` to create it again. |
 | `docker compose pull mediamtx` | Download the image for the current pinned tag. It does not replace the running container or select a newer tag. |
-| `docker compose run --rm --no-deps mediamtx --validate-conf /mediamtx.yml` | Run an isolated config validation as a temporary Compose container. |
+| `docker compose run --rm --no-deps mediamtx --validate-conf /etc/mediamtx/mediamtx.yml` | Run an isolated config validation as a temporary Compose container. |
 | `docker compose config --quiet` | Check that Compose resolves the service definition. |
 | `docker compose ps mediamtx` | Show the container status and published ports. |
 | `docker compose port mediamtx 8554` | Show the address and port published for the container's RTSP listener. |
@@ -163,8 +148,7 @@ service where supported.
 
 A bind error usually means the requested host IP and port are unavailable.
 Adjust the matching `RELAY_*_PORT` and recreate. If RTSP returns a path
-error, verify that the generated response lists that exact camera ID and
-that you recreated MediaMTX afterward. `GET /cameras` shows what the API
+error, verify that the apply response lists that exact camera ID. `GET /cameras` shows what the API
 selects from the inventory. It does not inspect what the container has
 loaded or whether cameras are online.
 

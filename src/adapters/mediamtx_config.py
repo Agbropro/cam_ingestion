@@ -1,19 +1,25 @@
 import os
 import re
 from collections.abc import Sequence
+from fcntl import LOCK_EX, flock
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 
 import yaml
 
+from src.adapters.mediamtx_control import CONTROL_USER, wait_for_live_config
 from src.domain.models import CameraSource
 from src.ports.write_camera_relay_config import WriteCameraRelayConfigPort
 
 
 class MediaMTXConfigWriter(WriteCameraRelayConfigPort):
-    def __init__(self, path: Path) -> None:
+    def __init__(
+        self, path: Path, *, control_port: int, control_password: str
+    ) -> None:
         self.path = path
+        self.control_port = control_port
+        self.control_password = control_password
 
     def write(
         self, sources: Sequence[CameraSource], host: str, *, on_demand: bool
@@ -41,6 +47,22 @@ class MediaMTXConfigWriter(WriteCameraRelayConfigPort):
             ],
             "paths": paths,
         }
+        if not self.control_password:
+            raise ValueError("Set MEDIAMTX_CONTROL_PASSWORD to enable live apply")
+
+        config["api"] = True
+        config["authInternalUsers"].append({
+            "user": CONTROL_USER,
+            "pass": self.control_password,
+            "permissions": [{"action": "api"}],
+        })
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with self.path.with_suffix(".lock").open("a") as lock:
+            flock(lock, LOCK_EX)
+            self._write_file(config)
+            wait_for_live_config(self.control_port, self.control_password, config)
+
+    def _write_file(self, config: dict) -> None:
         with NamedTemporaryFile(
             mode="w", encoding="utf-8", dir=self.path.parent, delete=False
         ) as output:

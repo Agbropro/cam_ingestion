@@ -20,29 +20,29 @@ take precedence. Select cameras in `.env`:
 
 - Leave `RELAY_CAMERA` unset or blank to register every enabled camera.
   MediaMTX pulls each camera only when a reader requests its path.
-- Set `RELAY_CAMERA=cam-papandayan` (or another enabled inventory alias)
+- Set `RELAY_CAMERA=cam-papandayan` (or another enabled inventory camera key)
   to register only that camera with a persistent pull. Papandayan needs
   only `CCTV_USER` and `CCTV_PASS_A`.
 
-Set `MEDIAMTX_ADMIN_TOKEN` in `.env`, then start the API with
-`python3 -m src.main`. Open `http://127.0.0.1:8000/docs`, click
-**Authorize**, and enter the token. Run `POST /mediamtx/config/generate`
-to write all selected paths into the private `mediamtx.local.yml`.
-
-After the request succeeds, apply the file:
+Set `MEDIAMTX_ADMIN_TOKEN` and `MEDIAMTX_CONTROL_PASSWORD` in `.env`.
+Start the API with `python3 -m src.main`, open `/docs`, and authorize with
+the admin token. Call `POST /mediamtx/config/apply` to write the live config.
+For the first start, or when migrating from the old single-file mount, the
+API reports that it saved the config but cannot confirm it yet. Start the
+container with the new Compose definition and retry the request:
 
 ```sh
 docker compose up -d --force-recreate mediamtx
-docker compose logs -f mediamtx
 ```
 
-After editing the inventory, call the endpoint again. Restart the API
-first if you changed its `.env` settings. Stop the relay with
-`docker compose down`.
+Later camera changes can be applied through the same endpoint while
+MediaMTX is running. A successful response confirms the loaded config.
+Restart the API first if you changed its `.env` settings. Stop the relay
+with `docker compose down`.
 
 The default binding is local to the relay host. For a LAN test, export
 `RELAY_BIND_IP` as the host's LAN interface IP and `RELAY_HOST` as that IP
-or a hostname reachable by the readers, then regenerate and restart.
+or a hostname reachable by the readers, then restart the API and apply the config.
 The relay allows reads from clients that can reach its ports. Restrict TCP
 8554 and 8889 and UDP 8189 to the intended readers with network controls
 before enabling the LAN binding.
@@ -56,7 +56,7 @@ For example, set `RELAY_WEBRTC_UDP_PORT=8190`, then run
 does not change the browser URL. Use your configured ports for LAN
 firewall rules and client URLs.
 
-The camera alias selects an inventory entry. Its persisted `CAM-######`
+The camera key selects an inventory entry. Its persisted `CAM-######`
 ID is the relay path. Assign new cameras an unused six-digit ID and keep
 it stable. Startup rejects duplicate IDs across the entire inventory.
 
@@ -98,6 +98,11 @@ See [FastAPI and Uvicorn](docs/FASTAPI.md) for workers, ports, and the CLI refer
 - `GET /cameras` lists the cameras selected by `RELAY_CAMERA`.
 - `GET /cameras/{camera_id}` finds a selected camera by its stable ID or returns 404.
 
-Responses include the ID, alias, name, and relay URLs. The URLs use
+Responses include the ID, cam_key, name, and relay URLs. The URLs use
 `RELAY_HOST`, `RELAY_RTSP_PORT`, and `RELAY_WEBRTC_HTTP_PORT`. The directory
 reports configured cameras and does not verify that a stream is live.
+
+For a frontend hosted at a different origin, set `CORS_ORIGINS` to a
+comma-separated list of exact origins, including each scheme and port.
+Restart the API after editing it. The apply endpoint requires an admin
+bearer token. Keep that token out of the frontend build.

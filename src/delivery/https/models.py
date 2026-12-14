@@ -3,22 +3,18 @@ from pydantic import BaseModel
 
 class CameraResponse(BaseModel):
     id:             str
-    alias:          str
+    cam_key:          str
     name:           str
     rtsp_url:       str
-    preview_url:    str
-
+    stream_url:    str
 
 class CameraListResponse(BaseModel):
     cameras:        list[CameraResponse]
 
-
 class ErrorResponse(BaseModel):
     detail:         str
 
-
-
-class GenerateMediaMTXConfigResponse(BaseModel):
+class ApplyMediaMTXConfigResponse(BaseModel):
+    applied: bool
     camera_count: int
     camera_ids: list[str]
-    restart_required: bool

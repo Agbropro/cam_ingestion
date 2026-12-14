@@ -4,6 +4,9 @@ from src.domain.models import Camera
 
 
 class PrepareCameraRelayPort(ABC):
+    """Expose the use case that prepares camera relay configuration."""
+
     @abstractmethod
-    def execute(self, host: str, *, alias: str | None = None) -> tuple[Camera, ...]:
+    def execute(self, host: str, *, cam_key: str | None = None) -> tuple[Camera, ...]:
+        """Configure one selected camera or all enabled cameras and return them."""
         raise NotImplementedError

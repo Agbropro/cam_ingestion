@@ -31,11 +31,14 @@ UVICORN_WORKERS=1
 
 Then run `python3 -m src.main`. The launcher loads `.env` first and passes
 these settings into Uvicorn with factory mode enabled. Use an import target
-that returns an ASGI app. Startup always serves the API. To generate
-MediaMTX config, call `POST /mediamtx/config/generate` with
-`Authorization: Bearer <MEDIAMTX_ADMIN_TOKEN>`. The response lists the
-selected camera IDs and sets `restart_required` to `true` because the
-endpoint writes the file only. Recreate MediaMTX to apply it. Direct
+that returns an ASGI app. Startup always serves the API. To generate and
+apply MediaMTX config, call `POST /mediamtx/config/apply` with
+`Authorization: Bearer <MEDIAMTX_ADMIN_TOKEN>`. A successful response
+includes `applied: true` and the loaded camera IDs. A `503` that says the
+config was saved means the file is ready but the running relay could not
+confirm it.
+Set `CORS_ORIGINS` to the frontend's exact origins if it calls the API
+from a different host or port. Direct
 Uvicorn commands still work and do not
 use the Python launcher's `.env` settings for Uvicorn itself. The API bind port
 is separate from MediaMTX RTSP, WebRTC HTTP, and WebRTC UDP ports.

@@ -63,7 +63,7 @@ cameras:
     id: CAM-100000
     name: CCTV Nada Room
     url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.123/ISAPI/Streaming/channels/1
-    enabled: true
+    enabled: false
   cam-gudang-1:
     id: CAM-980103
     name: CCTV Gudang 1
@@ -149,7 +149,7 @@ cameras:
     name: CCTV Balkon 1
     url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.143/ISAPI/Streaming/channels/1
     enabled: true
-  cam-ruang-arsip:
+  cam-ruang-arsip-144:
     id: CAM-313640
     name: CCTV Ruang Arsip
     url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.144/ISAPI/Streaming/channels/1

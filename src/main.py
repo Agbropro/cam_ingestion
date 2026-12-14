@@ -21,7 +21,7 @@ def _configure_environment() -> Path:
     return project_root
 
 
-def _camera_alias() -> str | None:
+def _camera_key() -> str | None:
     return os.environ.get("RELAY_CAMERA", "").strip() or None
 
 
@@ -30,20 +30,29 @@ def create_api() -> "FastAPI":
 
     project_root = _configure_environment()
     inventory = YamlCameraInventory(project_root / "config/cameras.yaml")
-    alias = _camera_alias()
-    directory = ListRelayCamerasService(inventory=inventory, alias=alias)
-    relay: PrepareCameraRelayPort = PrepareCameraRelayService(
+    cam_key = _camera_key()
+    directory = ListRelayCamerasService(inventory=inventory, cam_key=cam_key)
+    apply_relay: PrepareCameraRelayPort = PrepareCameraRelayService(
         inventory=inventory,
-        relay_config=MediaMTXConfigWriter(project_root / "mediamtx.local.yml"),
+        relay_config=MediaMTXConfigWriter(
+            project_root / "data/mediamtx/mediamtx.yml",
+            control_port=int(os.getenv("MEDIAMTX_CONTROL_PORT") or "9997"),
+            control_password=os.getenv("MEDIAMTX_CONTROL_PASSWORD", ""),
+        ),
     )
     return create_handler(
         directory,
-        relay,
+        apply_relay,
         relay_host=os.getenv("RELAY_HOST") or "127.0.0.1",
         rtsp_port=os.getenv("RELAY_RTSP_PORT") or "8554",
         preview_port=os.getenv("RELAY_WEBRTC_HTTP_PORT") or "8889",
-        camera_alias=alias,
+        cam_key=cam_key,
         admin_token=os.getenv("MEDIAMTX_ADMIN_TOKEN", ""),
+        cors_origins=[
+            origin.strip()
+            for origin in os.getenv("CORS_ORIGINS", "").split(",")
+            if origin.strip()
+        ],
     )
 
 

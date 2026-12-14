@@ -22,26 +22,28 @@ def create_camera_router(
         except (KeyError, TypeError, ValueError, OSError, AttributeError):
             raise HTTPException(503, "Camera inventory is unavailable") from None
 
-    def response(alias: str, camera: Camera) -> CameraResponse:
+    def response(cam_key: str, camera: Camera) -> CameraResponse:
         return CameraResponse(
             id=camera.id,
-            alias=alias,
+            cam_key=cam_key,
             name=camera.name,
             rtsp_url=f"rtsp://{relay_host}:{rtsp_port}/{camera.id}",
-            preview_url=f"http://{relay_host}:{preview_port}/{camera.id}/",
+            stream_url=f"http://{relay_host}:{preview_port}/{camera.id}/",
         )
 
     @router.get("", response_model=CameraListResponse)
     def list_cameras() -> CameraListResponse:
+        #list cameras
         return CameraListResponse(
-            cameras=[response(alias, camera) for alias, camera in list_selected().items()]
+            cameras=[response(cam_key, camera) for cam_key, camera in list_selected().items()]
         )
 
     @router.get("/{camera_id}", response_model=CameraResponse, responses={404: {"model": ErrorResponse}})
     def get_camera(camera_id: str) -> CameraResponse:
-        for alias, camera in list_selected().items():
+        # get one camera data based on its id
+        for cam_key, camera in list_selected().items():
             if camera.id == camera_id:
-                return response(alias, camera)
+                return response(cam_key, camera)
         raise HTTPException(404, "Camera not found")
 
     return router

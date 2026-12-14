@@ -4,3 +4,5 @@ mediamtx.local.yml
 __pycache__/
 
 /data/snapshot/
+
+/data/mediamtx/

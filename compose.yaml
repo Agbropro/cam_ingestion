@@ -1,6 +1,6 @@
 services:
   mediamtx:
-    image: bluenviron/mediamtx:1.21.3
+    image: "${MEDIAMTX_IMAGE:-bluenviron/mediamtx:1.21.3}"
     command: ["/etc/mediamtx/mediamtx.yml"]
     environment:
       MTX_WEBRTCLOCALUDPADDRESS: ":${RELAY_WEBRTC_UDP_PORT:-8189}"
@@ -11,7 +11,7 @@ services:
       - "127.0.0.1:${MEDIAMTX_CONTROL_PORT:-9997}:9997/tcp"
     volumes:
       - type: bind
-        source: ./data/mediamtx
+        source: "${MEDIAMTX_CONFIG_DIR:-./data/mediamtx}"
         target: /etc/mediamtx
         read_only: true
         bind:

@@ -1,27 +1,40 @@
 import base64
 import json
+from dataclasses import dataclass, field
 from http.client import HTTPException
 from time import monotonic, sleep
 from urllib.request import ProxyHandler, Request, build_opener
 
 
-CONTROL_USER = "cam-ingestion"
+@dataclass(frozen=True)
+class MediaMTXControlSettings:
+    """Settings for authenticating and polling the MediaMTX Control API."""
+
+    base_url: str
+    username: str
+    password: str = field(repr=False)
+    apply_timeout: float = 5
+    request_timeout: float = 1
+    poll_interval: float = 0.25
 
 
-def wait_for_live_config(port: int, password: str, expected: dict) -> None:
-    # Build the Basic Auth credentials and set a five-second polling deadline.
-    credentials = base64.b64encode(f"{CONTROL_USER}:{password}".encode()).decode()
-    deadline = monotonic() + 5
-    # Connect directly to the local Control API, bypassing system proxies.
+def wait_for_live_config(control: MediaMTXControlSettings, expected: dict) -> None:
+    # Build the Basic Auth credentials and set the polling deadline.
+    credentials = base64.b64encode(f"{control.username}:{control.password}".encode()).decode()
+    deadline = monotonic() + control.apply_timeout
+    # Connect directly to the Control API, bypassing system proxies.
     opener = build_opener(ProxyHandler({}))
 
     def get(path: str) -> dict:
         # Make an authenticated request and parse the JSON response.
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError("MediaMTX confirmation deadline exceeded")
         request = Request(
-            f"http://127.0.0.1:{port}{path}",
+            f"{control.base_url}{path}",
             headers={"Authorization": f"Basic {credentials}"},
         )
-        with opener.open(request, timeout=1) as response:
+        with opener.open(request, timeout=min(control.request_timeout, remaining)) as response:
             return json.load(response)
 
     paths = expected["paths"]
@@ -46,6 +59,6 @@ def wait_for_live_config(port: int, password: str, expected: dict) -> None:
         except (OSError, HTTPException, KeyError, TypeError, ValueError):
             # The API may be unavailable during reload. Retry after a short pause.
             pass
-        sleep(0.25)
+        sleep(min(control.poll_interval, max(0, deadline - monotonic())))
     # The file was saved, but MediaMTX did not confirm it in time.
     raise TimeoutError("MediaMTX has not confirmed the new config")

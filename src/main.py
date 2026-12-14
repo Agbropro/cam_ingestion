@@ -5,10 +5,12 @@ from typing import TYPE_CHECKING
 from dotenv import load_dotenv
 
 from src.adapters.mediamtx_config import MediaMTXConfigWriter
+from src.adapters.mediamtx_control import MediaMTXControlSettings
 from src.adapters.yaml_inventory import YamlCameraInventory
 from src.ports.prepare_camera_relay import PrepareCameraRelayPort
 from src.services.list_relay_cameras import ListRelayCamerasService
 from src.services.prepare_camera_relay import PrepareCameraRelayService
+from src.settings import env_base_url, env_optional_bool, env_port, env_seconds, url_host
 
 
 if TYPE_CHECKING:
@@ -29,23 +31,46 @@ def create_api() -> "FastAPI":
     from src.delivery.https.handler import create_handler
 
     project_root = _configure_environment()
-    inventory = YamlCameraInventory(project_root / "config/cameras.yaml")
+    inventory_path = project_root / (os.getenv("CAMERA_INVENTORY_PATH") or "config/cameras.yaml")
+    inventory = YamlCameraInventory(inventory_path)
     cam_key = _camera_key()
+    relay_host = os.getenv("RELAY_HOST") or "127.0.0.1"
+    rtsp_port = env_port("RELAY_RTSP_PORT", 8554)
+    preview_port = env_port("RELAY_WEBRTC_HTTP_PORT", 8889)
+    control_port = env_port("MEDIAMTX_CONTROL_PORT", 9997)
+    control_user = os.getenv("MEDIAMTX_CONTROL_USER") or "cam-ingestion"
+    if control_user == "any" or ":" in control_user:
+        raise ValueError("Set MEDIAMTX_CONTROL_USER to a username other than 'any' without a colon")
+
+    control = MediaMTXControlSettings(
+        base_url=env_base_url(
+            "MEDIAMTX_CONTROL_BASE_URL", f"http://127.0.0.1:{control_port}", ("http", "https")
+        ),
+        username=control_user,
+        password=os.getenv("MEDIAMTX_CONTROL_PASSWORD", ""),
+        apply_timeout=env_seconds("MEDIAMTX_APPLY_TIMEOUT_SECONDS", 5),
+        request_timeout=env_seconds("MEDIAMTX_CONTROL_REQUEST_TIMEOUT_SECONDS", 1),
+        poll_interval=env_seconds("MEDIAMTX_CONTROL_POLL_INTERVAL_SECONDS", 0.25),
+    )
+    config_dir = project_root / (os.getenv("MEDIAMTX_CONFIG_DIR") or "data/mediamtx")
     camera_list_service = ListRelayCamerasService(inventory=inventory, cam_key=cam_key)
     camera_relay_service: PrepareCameraRelayPort = PrepareCameraRelayService(
         inventory=inventory,
-        relay_config=MediaMTXConfigWriter(
-            project_root / "data/mediamtx/mediamtx.yml",
-            control_port=int(os.getenv("MEDIAMTX_CONTROL_PORT") or "9997"),
-            control_password=os.getenv("MEDIAMTX_CONTROL_PASSWORD", ""),
-        ),
+        relay_config=MediaMTXConfigWriter(config_dir / "mediamtx.yml", control=control),
+        source_on_demand=env_optional_bool("RELAY_SOURCE_ON_DEMAND"),
     )
     return create_handler(
         camera_list_service,
         camera_relay_service,
-        relay_host=os.getenv("RELAY_HOST") or "127.0.0.1",
-        rtsp_port=os.getenv("RELAY_RTSP_PORT") or "8554",
-        preview_port=os.getenv("RELAY_WEBRTC_HTTP_PORT") or "8889",
+        relay_host=relay_host,
+        rtsp_base_url=env_base_url(
+            "RELAY_RTSP_BASE_URL", f"rtsp://{url_host(relay_host)}:{rtsp_port}", ("rtsp", "rtsps")
+        ),
+        stream_base_url=env_base_url(
+            "RELAY_WEBRTC_BASE_URL",
+            f"http://{url_host(relay_host)}:{preview_port}",
+            ("http", "https"),
+        ),
         cam_key=cam_key,
         admin_token=os.getenv("MEDIAMTX_ADMIN_TOKEN", ""),
         cors_origins=[

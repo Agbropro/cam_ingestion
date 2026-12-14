@@ -6,6 +6,8 @@ __pycache__/
 /data/snapshot/
 
 /data/mediamtx/
+mediamtx.yml
+mediamtx.lock
 
 config/config.yaml
 config/old_cameras.yaml

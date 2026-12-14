@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from src.adapters.ffmpeg_snapshot import FFmpegSnapshotCapture
 from src.adapters.yaml_inventory import YamlCameraInventory
 from src.services.capture_camera_snapshots import CaptureCameraSnapshotsService
+from src.settings import env_base_url, env_port, env_seconds, url_host
 
 
 def main() -> None:
@@ -19,16 +20,19 @@ def main() -> None:
     host = os.getenv("RELAY_BIND_IP") or "127.0.0.1"
     if host in ("0.0.0.0", "::"):
         host = "127.0.0.1"
-    if ":" in host and not host.startswith("["):
-        host = f"[{host}]"
-    port = os.getenv("RELAY_RTSP_PORT") or "8554"
-    directory = project_root / "data/snapshot"
-
-    service = CaptureCameraSnapshotsService(
-        inventory=YamlCameraInventory(project_root / "config/cameras.yaml"),
-        capture=FFmpegSnapshotCapture(f"rtsp://{host}:{port}", directory),
-    )
+    directory = project_root / (os.getenv("SNAPSHOT_DIRECTORY") or "data/snapshot")
+    inventory_path = project_root / (os.getenv("CAMERA_INVENTORY_PATH") or "config/cameras.yaml")
     try:
+        port = env_port("RELAY_RTSP_PORT", 8554)
+        relay_url = env_base_url(
+            "SNAPSHOT_RTSP_BASE_URL", f"rtsp://{url_host(host)}:{port}", ("rtsp", "rtsps")
+        )
+        service = CaptureCameraSnapshotsService(
+            inventory=YamlCameraInventory(inventory_path),
+            capture=FFmpegSnapshotCapture(
+                relay_url, directory, timeout=env_seconds("SNAPSHOT_TIMEOUT_SECONDS", 15)
+            ),
+        )
         results = service.execute()
     except (KeyError, TypeError, ValueError, OSError) as error:
         raise SystemExit(str(error)) from None

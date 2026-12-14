@@ -67,11 +67,11 @@ still needs to be kept private.
 | Setting | Effect |
 |---|---|
 | `services.mediamtx` | Names the service for commands like `docker compose logs mediamtx`. |
-| `image: bluenviron/mediamtx:1.21.3` | Uses the pinned official image. The container runs MediaMTX and reads `/etc/mediamtx/mediamtx.yml`. There is no image build step in this repo. |
+| `image` | Uses `MEDIAMTX_IMAGE`, which defaults to the pinned `bluenviron/mediamtx:1.21.3`. The container runs MediaMTX and reads `/etc/mediamtx/mediamtx.yml`. |
 | `ports` | Publishes container listeners on the Docker host. Each entry follows `HOST_IP:HOST_PORT:CONTAINER_PORT/PROTOCOL`. Clients use the host side. |
 | `environment.MTX_WEBRTCLOCALUDPADDRESS` | Overrides MediaMTX's UDP listener address. The same `RELAY_WEBRTC_UDP_PORT` is used inside and outside the container so the advertised media port matches Docker's mapping. |
 | `command` | Tells MediaMTX to read `/etc/mediamtx/mediamtx.yml`. |
-| `volumes` | Mounts the generated config directory `./data/mediamtx` at `/etc/mediamtx`. The container can see when the API atomically replaces the config. The mount is read-only, and Compose requires the host directory to exist. |
+| `volumes` | Mounts `MEDIAMTX_CONFIG_DIR` (`./data/mediamtx` by default) at `/etc/mediamtx`. The container can see when the API atomically replaces the config. The mount is read-only, and Compose requires the host directory to exist. |
 | Control API port | Publishes container TCP port 9997 on the host's loopback only. FastAPI uses `MEDIAMTX_CONTROL_PORT` and `MEDIAMTX_CONTROL_PASSWORD` to confirm the loaded configuration. |
 
 | Client port setting | Host default | Inside the container | Purpose |
@@ -122,8 +122,22 @@ the published ports. The FastAPI admin token protects config generation.
 | Camera IDs, enabled cameras, or source URLs in `config/cameras.yaml` | Call the apply endpoint. |
 | `CCTV_*`, `RELAY_CAMERA`, `RELAY_HOST`, or `MEDIAMTX_CONTROL_PASSWORD` | Restart FastAPI to reload `.env`, then call apply. |
 | `RELAY_BIND_IP`, a published relay port, or the Control API port | Recreate MediaMTX. Restart FastAPI if it uses the changed port. |
-| MediaMTX image tag | Update the pin in `compose.yaml`, pull the image, and recreate the service. |
+| MediaMTX image tag | Set `MEDIAMTX_IMAGE`, pull the image, and recreate the service. Check Control API compatibility when changing versions. |
 | `UVICORN_*`, `CORS_ORIGINS`, or `MEDIAMTX_ADMIN_TOKEN` | Restart FastAPI. See [FASTAPI.md](FASTAPI.md). |
+| `MEDIAMTX_CONFIG_DIR` | Restart FastAPI and apply to write the file in the new directory, then recreate MediaMTX to mount it. Apply can report that the new file was saved while the old container still runs. |
+
+## Deployment overrides
+
+Set these in `.env`. Environment variables exported before starting the application take precedence.
+
+| Setting | Default and purpose |
+|---|---|
+| `CAMERA_INVENTORY_PATH` | `config/cameras.yaml`. Used by the API and snapshot tool. Relative paths start at the repository root. |
+| `RELAY_WEBRTC_BASE_URL`, `RELAY_RTSP_BASE_URL` | Optional public URL prefixes for `stream_url` and `rtsp_url`. Leave blank to derive them from `RELAY_HOST` and the corresponding ports. These affect API responses. Docker bindings and the WebRTC advertised host are configured separately. |
+| `RELAY_SOURCE_ON_DEMAND` | Blank uses on-demand for all cameras and a persistent pull for a single selected camera. Set `true` or `false` to override either mode. Restart FastAPI and apply the change. |
+| `MEDIAMTX_CONTROL_BASE_URL`, `MEDIAMTX_CONTROL_USER` | Default to `http://127.0.0.1:<MEDIAMTX_CONTROL_PORT>` and `cam-ingestion`. The base URL controls what FastAPI connects to. Compose still publishes the management port on loopback. Changing the user requires restarting FastAPI and applying the config. |
+| `MEDIAMTX_APPLY_TIMEOUT_SECONDS`, `MEDIAMTX_CONTROL_REQUEST_TIMEOUT_SECONDS`, `MEDIAMTX_CONTROL_POLL_INTERVAL_SECONDS` | `5`, `1`, and `0.25` seconds respectively. Control the confirmation window, individual HTTP requests, and the pause between checks. |
+| `SNAPSHOT_DIRECTORY`, `SNAPSHOT_TIMEOUT_SECONDS`, `SNAPSHOT_RTSP_BASE_URL` | Default to `data/snapshot`, `15` seconds per camera, and the RTSP URL derived from the relay binding and port. A snapshot URL override affects only the snapshot tool. |
 
 ## Docker commands for this service
 

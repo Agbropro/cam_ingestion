@@ -12,8 +12,8 @@ def create_handler(
     camera_relay_service: PrepareCameraRelayPort,
     *,
     relay_host: str,
-    rtsp_port: str,
-    preview_port: str,
+    rtsp_base_url: str,
+    stream_base_url: str,
     cam_key: str | None,
     admin_token: str,
     cors_origins: list[str],
@@ -29,7 +29,7 @@ def create_handler(
 
     app.include_router(
         create_camera_router(
-            camera_list_service, relay_host=relay_host, rtsp_port=rtsp_port, preview_port=preview_port
+            camera_list_service, rtsp_base_url=rtsp_base_url, stream_base_url=stream_base_url
         )
     )
     app.include_router(

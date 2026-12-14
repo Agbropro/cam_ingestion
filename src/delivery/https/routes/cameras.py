@@ -8,7 +8,7 @@ from src.ports.list_relay_cameras import ListRelayCamerasPort
 
 
 def create_camera_router(
-    directory: ListRelayCamerasPort, *, relay_host: str, rtsp_port: str, preview_port: str
+    camera_list_service: ListRelayCamerasPort, *, relay_host: str, rtsp_port: str, preview_port: str
 ) -> APIRouter:
     router = APIRouter(
         prefix="/cameras", tags=["Cameras"], responses={503: {"model": ErrorResponse}}
@@ -18,7 +18,7 @@ def create_camera_router(
 
     def list_selected() -> Mapping[str, Camera]:
         try:
-            return directory.execute()
+            return camera_list_service.list_cameras()
         except (KeyError, TypeError, ValueError, OSError, AttributeError):
             raise HTTPException(503, "Camera inventory is unavailable") from None
 

@@ -9,6 +9,6 @@ class ListRelayCamerasService(ListRelayCamerasPort):
         self.inventory = inventory
         self.cam_key = cam_key
 
-    def execute(self) -> dict[str, Camera]:
+    def list_cameras(self) -> dict[str, Camera]:
         selected = select_camera_sources(self.inventory.load(), self.cam_key)
         return {cam_key: source.camera for cam_key, source in selected.items()}

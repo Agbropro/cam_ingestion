@@ -8,6 +8,6 @@ class ListRelayCamerasPort(ABC):
     """Expose the use case that lists cameras selected for the relay."""
 
     @abstractmethod
-    def execute(self) -> Mapping[str, Camera]:
+    def list_cameras(self) -> Mapping[str, Camera]:
         """Return the selected cameras indexed by camera key."""
         raise NotImplementedError

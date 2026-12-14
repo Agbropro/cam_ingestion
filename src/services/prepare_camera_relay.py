@@ -12,7 +12,7 @@ class PrepareCameraRelayService(PrepareCameraRelayPort):
         self.inventory = inventory
         self.relay_config = relay_config
 
-    def execute(self, host: str, *, cam_key: str | None = None) -> tuple[Camera, ...]:
+    def apply_config(self, host: str, *, cam_key: str | None = None) -> tuple[Camera, ...]:
         selected = tuple(select_camera_sources(self.inventory.load(), cam_key).values())
         if not selected:
             raise ValueError("No enabled cameras in the inventory")

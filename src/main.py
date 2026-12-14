@@ -31,8 +31,8 @@ def create_api() -> "FastAPI":
     project_root = _configure_environment()
     inventory = YamlCameraInventory(project_root / "config/cameras.yaml")
     cam_key = _camera_key()
-    directory = ListRelayCamerasService(inventory=inventory, cam_key=cam_key)
-    apply_relay: PrepareCameraRelayPort = PrepareCameraRelayService(
+    camera_list_service = ListRelayCamerasService(inventory=inventory, cam_key=cam_key)
+    camera_relay_service: PrepareCameraRelayPort = PrepareCameraRelayService(
         inventory=inventory,
         relay_config=MediaMTXConfigWriter(
             project_root / "data/mediamtx/mediamtx.yml",
@@ -41,8 +41,8 @@ def create_api() -> "FastAPI":
         ),
     )
     return create_handler(
-        directory,
-        apply_relay,
+        camera_list_service,
+        camera_relay_service,
         relay_host=os.getenv("RELAY_HOST") or "127.0.0.1",
         rtsp_port=os.getenv("RELAY_RTSP_PORT") or "8554",
         preview_port=os.getenv("RELAY_WEBRTC_HTTP_PORT") or "8889",

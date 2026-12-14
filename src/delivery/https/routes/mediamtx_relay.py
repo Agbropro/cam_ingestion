@@ -9,7 +9,7 @@ from src.ports.prepare_camera_relay import PrepareCameraRelayPort
 
 
 def create_mediamtx_router(
-    apply_relay: PrepareCameraRelayPort,
+    camera_relay_service: PrepareCameraRelayPort,
     *,
     relay_host: str,
     cam_key: str | None,
@@ -36,7 +36,7 @@ def create_mediamtx_router(
     )
     def apply_config() -> ApplyMediaMTXConfigResponse:
         try:
-            cameras = apply_relay.execute(relay_host, cam_key=cam_key)
+            cameras = camera_relay_service.apply_config(relay_host, cam_key=cam_key)
         except TimeoutError:
             raise HTTPException(
                 503,

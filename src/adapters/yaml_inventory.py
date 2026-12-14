@@ -19,9 +19,9 @@ class YamlCameraInventory(LoadCameraInventoryPort):
 
         inventory = document["cameras"]
         return {
-            alias: CameraSource(
+            cam_key: CameraSource(
                 camera=Camera(id=entry["id"], name=entry["name"], is_enabled=entry["enabled"]),
                 url_template=entry["url"],
             )
-            for alias, entry in inventory.items()
+            for cam_key, entry in inventory.items()
         }

@@ -6,6 +6,7 @@ from os import fchmod
 from pathlib import Path
 from stat import S_IMODE
 from tempfile import NamedTemporaryFile
+from threading import Lock
 
 from ruamel.yaml import YAML, YAMLError
 
@@ -20,11 +21,31 @@ class YamlCameraInventory(LoadCameraInventoryPort, SetCameraEnabledPort):
 
     def __init__(self, path: Path) -> None:
         self.path = path
+        self._cache_lock = Lock()
+        self._cached_revision: tuple[int, int, int, int, int] | None = None
+        self._cached_sources: dict[str, CameraSource] = {}
 
     def load(self) -> dict[str, CameraSource]:
-        """Load the camera inventory from the current file."""
-        _, document = self._read()
-        return self._sources(document)
+        """Reuse parsed camera sources until the inventory file changes."""
+        with self._cache_lock:
+            revision = self._file_revision()
+            # Cache hit: the file revision matches, so reuse the parsed cameras.
+            if revision == self._cached_revision:
+                return self._cached_sources.copy()
+
+            # Cache miss: the file is new or changed, so read and parse the YAML.
+            _, document = self._read()
+            sources = self._sources(document)
+            # Cache the result only if the file stayed unchanged during the read.
+            if revision == self._file_revision():
+                self._cached_revision = revision
+                self._cached_sources = sources
+            return sources.copy()
+
+    def _file_revision(self) -> tuple[int, int, int, int, int]:
+        """Identify both in-place edits and atomic file replacements."""
+        info = self.path.stat()
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
     @contextmanager
     def locked(self) -> Iterator[None]:

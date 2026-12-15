@@ -52,6 +52,8 @@ class YamlCameraInventory(LoadCameraInventoryPort, SetCameraEnabledPort):
         """Read a round-trip YAML document and hide parser source lines on error."""
         parser = YAML()
         parser.preserve_quotes = True
+        # Keep camera URLs on one line when saving an enabled flag.
+        parser.width = 4096
         try:
             return parser, parser.load(self.path.read_text(encoding="utf-8"))
         except YAMLError:

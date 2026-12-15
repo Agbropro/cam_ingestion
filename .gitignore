@@ -11,5 +11,5 @@ mediamtx.lock
 *.yaml.lock
 *.yml.lock
 
-config/config.yaml
+config/cameras.yaml
 config/old_cameras.yaml

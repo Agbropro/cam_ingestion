@@ -113,6 +113,7 @@ def serve_api() -> None:
         host=os.getenv("UVICORN_HOST") or "127.0.0.1",
         port=port,
         workers=workers,
+        reload = True,
     )
 
 

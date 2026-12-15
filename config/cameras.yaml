@@ -114,9 +114,9 @@ cameras:
     name: CCTV Nusapala Ruang Serba Guna
     url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.135/ISAPI/Streaming/channels/1
     enabled: true
-  cam-192-168-200-136:
+  cam-parkir-lobby-kanan:
     id: CAM-880480
-    name: CCTV 192.168.200.136
+    name: CCTV Parkir Lobby Kanan
     url: rtsp://${CCTV_USER}:${CCTV_PASS_A}@192.168.200.136/ISAPI/Streaming/channels/1
     enabled: true
   cam-gudang-5:

@@ -32,8 +32,9 @@ UVICORN_WORKERS=1
 Then run `python3 -m src.main`. The launcher loads `.env` first and passes
 these settings into Uvicorn with factory mode enabled. Use an import target
 that returns an ASGI app. Startup always serves the API. To generate and
-apply MediaMTX config, call `POST /mediamtx/config/apply` with
-`Authorization: Bearer <MEDIAMTX_ADMIN_TOKEN>`. A successful response
+apply MediaMTX config, first exchange `ADMIN_TOKEN` for a session
+with `POST /auth/admin/session`. Then send the returned `access_token`
+as a bearer token to `POST /mediamtx/config/apply`. A successful response
 includes `applied: true` and the loaded camera IDs. A `503` that says the
 config was saved means the file is ready but the running relay could not
 confirm it.

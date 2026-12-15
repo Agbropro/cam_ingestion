@@ -24,9 +24,11 @@ take precedence. Select cameras in `.env`:
   to register only that camera with a persistent pull. Papandayan needs
   only `CCTV_USER` and `CCTV_PASS_A`.
 
-Set `MEDIAMTX_ADMIN_TOKEN` and `MEDIAMTX_CONTROL_PASSWORD` in `.env`.
-Start the API with `python3 -m src.main`, open `/docs`, and authorize with
-the admin token. Call `POST /mediamtx/config/apply` to write the live config.
+Set `ADMIN_TOKEN`, `MEDIAMTX_CONTROL_PASSWORD`, and a separate
+`ADMIN_SESSION_SECRET` in `.env`. Start the API with `python3 -m src.main`.
+In `/docs`, authorize with the admin credential, call `POST /auth/admin/session`,
+then replace the authorization value with the returned `access_token`.
+Call `POST /mediamtx/config/apply` to write the live config.
 For the first start, or when migrating from the old single-file mount, the
 API reports that it saved the config but cannot confirm it yet. Start the
 container with the new Compose definition and retry the request:

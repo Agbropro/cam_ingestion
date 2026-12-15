@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from fcntl import LOCK_EX, flock
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from time import monotonic_ns, sleep
 from urllib.parse import quote
 
 import yaml
@@ -11,6 +12,10 @@ import yaml
 from src.adapters.mediamtx_control import MediaMTXControlSettings, wait_for_live_config
 from src.domain.models import CameraSource
 from src.ports.write_camera_relay_config import WriteCameraRelayConfigPort
+
+
+# MediaMTX 1.21.3 ignores config file events for one second after a reload.
+RELOAD_GAP_NS = 1_050_000_000
 
 
 class MediaMTXConfigWriter(WriteCameraRelayConfigPort):
@@ -36,28 +41,40 @@ class MediaMTXConfigWriter(WriteCameraRelayConfigPort):
             "srt": False,
             "webrtcIPsFromInterfaces": False,
             "webrtcAdditionalHosts": [host],
-            "authInternalUsers": [
-                {
-                    "user": "any",
-                    "permissions": [{"action": "read", "path": camera_id} for camera_id in paths],
-                },
-            ],
+            "authInternalUsers": [],
             "paths": paths,
         }
         if not self.control.password:
             raise ValueError("Set MEDIAMTX_CONTROL_PASSWORD to enable live apply")
 
         config["api"] = True
+        if paths:
+            config["authInternalUsers"].append({
+                "user": "any",
+                "permissions": [{"action": "read", "path": camera_id} for camera_id in paths],
+            })
         config["authInternalUsers"].append({
             "user": self.control.username,
             "pass": self.control.password,
             "permissions": [{"action": "api"}],
         })
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        with self.path.with_suffix(".lock").open("a") as lock:
+        with self.path.with_suffix(".lock").open("a+") as lock:
             flock(lock, LOCK_EX)
+            lock.seek(0)
+            last_apply = lock.read().strip()
+            if last_apply.isdecimal():
+                elapsed = monotonic_ns() - int(last_apply)
+                if 0 <= elapsed < RELOAD_GAP_NS:
+                    sleep((RELOAD_GAP_NS - elapsed) / 1_000_000_000)
             self._write_file(config)
-            wait_for_live_config(self.control, config)
+            try:
+                wait_for_live_config(self.control, config)
+            finally:
+                # Share the last check time with other API workers using this file.
+                lock.seek(0)
+                lock.truncate()
+                lock.write(str(monotonic_ns()))
 
     def _write_file(self, config: dict) -> None:
         with NamedTemporaryFile(

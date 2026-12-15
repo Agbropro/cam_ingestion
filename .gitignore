@@ -8,6 +8,8 @@ __pycache__/
 /data/mediamtx/
 mediamtx.yml
 mediamtx.lock
+*.yaml.lock
+*.yml.lock
 
 config/config.yaml
 config/old_cameras.yaml

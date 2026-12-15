@@ -94,8 +94,9 @@ the published ports. The FastAPI admin token protects config generation.
 
 ## Apply a config
 
-1. Start the API and authorize with `MEDIAMTX_ADMIN_TOKEN` on its
-   `/docs` page. Call `POST /mediamtx/config/apply`. The API writes the
+1. Start the API and exchange `ADMIN_TOKEN` for an admin session
+   at `POST /auth/admin/session`. Call `POST /mediamtx/config/apply` with
+   the session token. The API writes the
    live config atomically and checks the running relay through the local
    Control API.
 2. On the first apply, or if the old container still uses a single-file
@@ -123,7 +124,7 @@ the published ports. The FastAPI admin token protects config generation.
 | `CCTV_*`, `RELAY_CAMERA`, `RELAY_HOST`, or `MEDIAMTX_CONTROL_PASSWORD` | Restart FastAPI to reload `.env`, then call apply. |
 | `RELAY_BIND_IP`, a published relay port, or the Control API port | Recreate MediaMTX. Restart FastAPI if it uses the changed port. |
 | MediaMTX image tag | Set `MEDIAMTX_IMAGE`, pull the image, and recreate the service. Check Control API compatibility when changing versions. |
-| `UVICORN_*`, `CORS_ORIGINS`, or `MEDIAMTX_ADMIN_TOKEN` | Restart FastAPI. See [FASTAPI.md](FASTAPI.md). |
+| `UVICORN_*`, `CORS_ORIGINS`, or `ADMIN_TOKEN` | Restart FastAPI. See [FASTAPI.md](FASTAPI.md). |
 | `MEDIAMTX_CONFIG_DIR` | Restart FastAPI and apply to write the file in the new directory, then recreate MediaMTX to mount it. Apply can report that the new file was saved while the old container still runs. |
 
 ## Deployment overrides

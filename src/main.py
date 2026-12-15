@@ -9,6 +9,7 @@ from src.adapters.mediamtx_control import MediaMTXControlSettings
 from src.adapters.yaml_inventory import YamlCameraInventory
 from src.ports.prepare_camera_relay import PrepareCameraRelayPort
 from src.services.list_relay_cameras import ListRelayCamerasService
+from src.services.manage_camera_inventory import ManageCameraInventoryService
 from src.services.prepare_camera_relay import PrepareCameraRelayService
 from src.settings import env_base_url, env_optional_bool, env_port, env_seconds, url_host
 
@@ -29,6 +30,7 @@ def _camera_key() -> str | None:
 
 def create_api() -> "FastAPI":
     from src.delivery.https.handler import create_handler
+    from src.delivery.https.routes.admin_session import AdminSessionAuth
 
     project_root = _configure_environment()
     inventory_path = project_root / (os.getenv("CAMERA_INVENTORY_PATH") or "config/cameras.yaml")
@@ -53,14 +55,23 @@ def create_api() -> "FastAPI":
         poll_interval=env_seconds("MEDIAMTX_CONTROL_POLL_INTERVAL_SECONDS", 0.25),
     )
     config_dir = project_root / (os.getenv("MEDIAMTX_CONFIG_DIR") or "data/mediamtx")
+    try:
+        session_ttl = int(os.getenv("ADMIN_SESSION_TTL_SECONDS") or "900")
+        if session_ttl <= 0:
+            raise ValueError
+    except ValueError:
+        raise ValueError("Set ADMIN_SESSION_TTL_SECONDS to a positive integer") from None
+
     camera_list_service = ListRelayCamerasService(inventory=inventory, cam_key=cam_key)
     camera_relay_service: PrepareCameraRelayPort = PrepareCameraRelayService(
         inventory=inventory,
         relay_config=MediaMTXConfigWriter(config_dir / "mediamtx.yml", control=control),
         source_on_demand=env_optional_bool("RELAY_SOURCE_ON_DEMAND"),
+        inventory_lock=inventory.locked,
     )
     return create_handler(
         camera_list_service,
+        ManageCameraInventoryService(inventory=inventory, editor=inventory),
         camera_relay_service,
         relay_host=relay_host,
         rtsp_base_url=env_base_url(
@@ -72,7 +83,11 @@ def create_api() -> "FastAPI":
             ("http", "https"),
         ),
         cam_key=cam_key,
-        admin_token=os.getenv("MEDIAMTX_ADMIN_TOKEN", ""),
+        admin_sessions=AdminSessionAuth(
+            admin_token=os.getenv("ADMIN_TOKEN", ""),
+            signing_key=os.getenv("ADMIN_SESSION_SECRET", ""),
+            ttl_seconds=session_ttl,
+        ),
         cors_origins=[
             origin.strip()
             for origin in os.getenv("CORS_ORIGINS", "").split(",")

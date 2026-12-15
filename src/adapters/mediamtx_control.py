@@ -42,7 +42,7 @@ def wait_for_live_config(control: MediaMTXControlSettings, expected: dict) -> No
         try:
             # Request enough entries to check every expected camera in one page.
             listing = get(f"/v3/config/paths/list?itemsPerPage={len(paths) + 1}")
-            loaded = {item["name"]: item for item in listing["items"]}
+            loaded = {item["name"]: item for item in listing["items"] or []}
             # Check the camera IDs and their settings, including the source URLs.
             if listing["itemCount"] == len(paths) and loaded.keys() == paths.keys() and all(
                 all(loaded[name].get(key) == value for key, value in settings.items())

@@ -2,6 +2,10 @@ mediamtx.local.yml
 .env
 .venv/
 __pycache__/
+/build/
+/dist/
+/deploy/systemd/*.service
+/deploy/systemd/*.timer
 
 /data/snapshot/
 

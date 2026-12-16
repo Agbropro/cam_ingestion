@@ -1,0 +1,14 @@
+[Unit]
+Description=Camera ingestion FastAPI service
+
+[Service]
+# Replace the project and virtual environment paths for your host.
+WorkingDirectory=/path/to/cam_ingestion
+Environment=CAM_INGESTION_ROOT=/path/to/cam_ingestion
+Environment=UVICORN_RELOAD=false
+Environment=VIRTUAL_ENV=/path/to/venv
+Environment=PATH=/path/to/venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/path/to/cam_ingestion/dist/cam-ingestion
+Restart=on-failure
+RestartSec=3
+UMask=0077

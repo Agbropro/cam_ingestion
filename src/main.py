@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -19,7 +20,12 @@ if TYPE_CHECKING:
 
 
 def _configure_environment() -> Path:
-    project_root = Path(__file__).resolve().parent.parent
+    if runtime_root := os.getenv("CAM_INGESTION_ROOT"):
+        project_root = Path(runtime_root).resolve()
+    elif getattr(sys, "frozen", False):
+        project_root = Path.cwd()
+    else:
+        project_root = Path(__file__).resolve().parent.parent
     load_dotenv(project_root / ".env", override=False, interpolate=False)
     return project_root
 
@@ -99,6 +105,8 @@ def create_api() -> "FastAPI":
 def serve_api() -> None:
     import uvicorn
 
+    frozen = getattr(sys, "frozen", False)
+    reload = env_optional_bool("UVICORN_RELOAD")
     try:
         port = int(os.getenv("UVICORN_PORT", "8000"))
         workers = int(os.getenv("UVICORN_WORKERS", "1"))
@@ -106,6 +114,10 @@ def serve_api() -> None:
         raise SystemExit("UVICORN_PORT and UVICORN_WORKERS must be integers") from None
     if not 0 <= port <= 65535 or workers < 1:
         raise SystemExit("Set UVICORN_PORT to 0–65535 and UVICORN_WORKERS to at least 1")
+    if reload is None:
+        reload = not frozen and workers == 1
+    if reload and (frozen or workers > 1):
+        raise SystemExit("Set UVICORN_RELOAD=false for the binary or when using multiple workers")
 
     uvicorn.run(
         os.getenv("UVICORN_APP") or "src.main:create_api",
@@ -113,7 +125,7 @@ def serve_api() -> None:
         host=os.getenv("UVICORN_HOST") or "127.0.0.1",
         port=port,
         workers=workers,
-        reload = True,
+        reload=reload,
     )
 
 

@@ -96,6 +96,7 @@ python3 -m src.main
 The API listens on `UVICORN_HOST:UVICORN_PORT`.
 With the defaults, open `http://127.0.0.1:8000/docs` for the response schemas and interactive API docs.
 See [FastAPI and Uvicorn](docs/FASTAPI.md) for workers, ports, and the CLI reference.
+See [Binary and systemd service](docs/BINARY_SERVICE.md) for the packaged deployment.
 
 - `GET /cameras` lists the cameras selected by `RELAY_CAMERA`.
 - `GET /cameras/{camera_id}` finds a selected camera by its stable ID or returns 404.

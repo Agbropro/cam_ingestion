@@ -1,0 +1,12 @@
+[Unit]
+Description=Schedule the camera API daily from 08:00 to 17:00 local time
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+OnCalendar=*-*-* 17:00:00
+OnActiveSec=1s
+AccuracySec=1s
+Unit=cam-ingestion-hours.service
+
+[Install]
+WantedBy=timers.target

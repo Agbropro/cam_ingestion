@@ -1,0 +1,7 @@
+[Unit]
+Description=Start or stop the camera API according to local time
+
+[Service]
+Type=oneshot
+# Replace the project path for your host.
+ExecStart=/bin/bash /path/to/cam_ingestion/deploy/systemd/cam-ingestion-hours.sh
